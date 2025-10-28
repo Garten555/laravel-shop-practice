@@ -15,6 +15,30 @@
         margin-bottom: 0.5rem;
     }
 
+    .empty-state {
+        background: white;
+        border-radius: 10px;
+        padding: 3rem;
+        text-align: center;
+        box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+    }
+
+    .empty-state-icon {
+        font-size: 4rem;
+        margin-bottom: 1rem;
+    }
+
+    .empty-state h3 {
+        color: #667eea;
+        font-size: 1.5rem;
+        margin-bottom: 0.5rem;
+    }
+
+    .empty-state p {
+        color: #666;
+        font-size: 1rem;
+    }
+
     .products-table {
         width: 100%;
         background: white;
@@ -77,13 +101,32 @@
         font-size: 1.2rem;
     }
 
-    .amount {
-        color: #4caf50;
+    .status-badge {
+        display: inline-block;
+        padding: 0.4rem 0.8rem;
+        border-radius: 20px;
         font-weight: 600;
+        font-size: 0.85rem;
     }
 
-    .amount.low {
-        color: #ff9800;
+    .status-badge.in-stock {
+        background: #e8f5e9;
+        color: #2e7d32;
+    }
+
+    .status-badge.low-stock {
+        background: #fff3e0;
+        color: #e65100;
+    }
+
+    .status-badge.out-of-stock {
+        background: #ffebee;
+        color: #c62828;
+    }
+
+    .status-badge.unknown {
+        background: #f5f5f5;
+        color: #616161;
     }
 </style>
 @endpush
@@ -94,39 +137,55 @@
     <p>Все доступные товары в нашем магазине</p>
 </div>
 
-<div class="products-table">
-    <table>
-        <thead>
-            <tr>
-                <th>ID</th>
-                <th>Название</th>
-                <th>Описание</th>
-                <th>Цена</th>
-                <th>Количество</th>
-            </tr>
-        </thead>
-        <tbody>
-            @foreach($products as $product)
-            <tr>
-                <td>{{ $product['id'] }}</td>
-                <td>
-                    <div class="product-name">{{ $product['name'] }}</div>
-                </td>
-                <td>
-                    <div class="product-description">{{ $product['description'] }}</div>
-                </td>
-                <td>
-                    <span class="price">{{ number_format($product['price'], 0, ',', ' ') }} ₽</span>
-                </td>
-                <td>
-                    <span class="amount {{ $product['amount'] < 5 ? 'low' : '' }}">
-                        {{ $product['amount'] }} шт.
-                    </span>
-                </td>
-            </tr>
-            @endforeach
-        </tbody>
-    </table>
-</div>
+{{-- Проверка: если товаров нет, показываем сообщение --}}
+@if($products->isEmpty())
+    <div class="empty-state">
+        <div class="empty-state-icon">📦</div>
+        <h3>Товары пока не добавлены</h3>
+        <p>Каталог пуст. Скоро здесь появятся новые товары!</p>
+    </div>
+@else
+    <div class="products-table">
+        <table>
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Название</th>
+                    <th>Описание</th>
+                    <th>Цена</th>
+                    <th>Статус</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach($products as $product)
+                <tr>
+                    <td>{{ $product->id }}</td>
+                    <td>
+                        <div class="product-name">{{ $product->name }}</div>
+                    </td>
+                    <td>
+                        <div class="product-description">{{ $product->description ?? 'Описание отсутствует' }}</div>
+                    </td>
+                    <td>
+                        <span class="price">{{ number_format($product->price, 0, ',', ' ') }} ₽</span>
+                    </td>
+                    <td>
+                        {{-- Условие: если количество 0 - товар не в наличии --}}
+                        @if($product->amount === 0)
+                            <span class="status-badge out-of-stock">❌ Товар не в наличии</span>
+                        @elseif($product->amount === null)
+                            <span class="status-badge unknown">❓ Количество не указано</span>
+                        @elseif($product->amount < 5)
+                            <span class="status-badge low-stock">⚠️ Мало ({{ $product->amount }} шт.)</span>
+                        @else
+                            <span class="status-badge in-stock">✅ В наличии ({{ $product->amount }} шт.)</span>
+                        @endif
+                    </td>
+                </tr>
+                @endforeach
+            </tbody>
+        </table>
+    </div>
+@endif
 @endsection
 

@@ -1,0 +1,103 @@
+Practice 2: Миграции и работа с базой данных
+
+=== ЧТО РЕАЛИЗОВАНО ===
+
+1. База данных MySQL:
+   - Создана база данных "laravel_shop"
+   - Настроено подключение через .env файл
+   - Кодировка: utf8mb4_unicode_ci
+
+2. Миграция для таблицы products:
+   Файл: database/migrations/2025_10_28_180344_create_products_table.php
+   Структура таблицы:
+   - id (primary key, auto increment)
+   - name (string 255) - название товара
+   - description (text, nullable) - описание товара
+   - price (integer) - цена товара в рублях
+   - amount (integer, nullable) - количество на складе
+   - created_at, updated_at (timestamps)
+
+3. Модель Product (app/Models/Product.php):
+   - Определена связь с таблицей products
+   - Настроен fillable массив для массового заполнения:
+     * name, description, price, amount
+   - Добавлены casts для типизации:
+     * price => integer
+     * amount => integer
+   - Использует HasFactory trait
+
+4. DatabaseSeeder и ProductSeeder:
+   Файл: database/seeders/ProductSeeder.php
+   Создано 10 тестовых товаров:
+   - Ноутбук ASUS ROG Strix - 89,990 руб (5 шт)
+   - Смартфон Samsung Galaxy S23 - 45,990 руб (12 шт)
+   - Наушники Sony WH-1000XM4 - 25,990 руб (8 шт)
+   - Клавиатура механическая HyperX - 7,990 руб (15 шт)
+   - Монитор LG 27" UltraGear - 32,990 руб (3 шт)
+   - Мышь Logitech G Pro - 8,990 руб (20 шт)
+   - SSD накопитель Samsung 970 EVO - 9,990 руб (10 шт)
+   - Веб-камера Logitech C920 - 6,990 руб (0 шт - НЕТ В НАЛИЧИИ)
+   - Микрофон Blue Yeti - 12,990 руб (null - количество не указано)
+   - Планшет iPad Air - 54,990 руб (7 шт)
+
+5. ProductController обновлен:
+   - Добавлен импорт модели Product
+   - Метод index() получает данные из БД через Eloquent ORM
+   - Использует Product::orderBy('created_at', 'desc')->get()
+   - Товары сортируются по дате создания (новые сначала)
+
+6. View products/index.blade.php с условной логикой:
+   
+   Условие 1: Если товаров нет в БД
+   - Отображается пустое состояние (empty state)
+   - Иконка 📦, сообщение "Товары пока не добавлены"
+   
+   Условие 2: Статусы товаров по количеству
+   - amount === 0 → ❌ Красный badge "Товар не в наличии"
+   - amount === null → ❓ Серый badge "Количество не указано"
+   - amount < 5 → ⚠️ Оранжевый badge "Мало (X шт.)"
+   - amount >= 5 → ✅ Зеленый badge "В наличии (X шт.)"
+
+7. Улучшенные стили:
+   - Добавлены стили для empty-state (пустого состояния)
+   - Создана система badge-статусов с цветовыми индикаторами:
+     * .status-badge.in-stock (зеленый)
+     * .status-badge.low-stock (оранжевый)
+     * .status-badge.out-of-stock (красный)
+     * .status-badge.unknown (серый)
+   - Скругленные углы для badge (border-radius: 20px)
+   - Эмодзи для визуального улучшения
+
+=== ТЕХНОЛОГИИ ===
+- MySQL база данных
+- Laravel Migrations (версионирование БД)
+- Eloquent ORM (работа с БД через объекты)
+- Database Seeding (заполнение тестовыми данными)
+- Blade директивы (@if, @foreach, @else)
+- Условная логика в шаблонах
+
+=== ФАЙЛЫ ===
+Создано:
++ database/migrations/2025_10_28_180344_create_products_table.php (36 строк)
++ database/seeders/ProductSeeder.php (89 строк)
++ app/Models/Product.php (40 строк)
+Изменено:
+* app/Http/Controllers/ProductController.php (упрощен с 56 до 23 строк)
+* resources/views/products/index.blade.php (расширен до 192 строк)
+* database/seeders/DatabaseSeeder.php (обновлен для вызова ProductSeeder)
+
+=== КОМАНДЫ ДЛЯ ЗАПУСКА ===
+php artisan migrate          # Создание таблицы products
+php artisan db:seed          # Заполнение тестовыми данными
+php artisan serve            # Запуск сервера
+
+=== РЕЗУЛЬТАТ ===
+✅ Данные хранятся в базе данных MySQL
+✅ Структура БД определена через миграции
+✅ Товары выводятся из БД через Eloquent
+✅ Реализованы все условия отображения
+✅ Улучшенный UI с цветовыми индикаторами статусов
+
+=== СЛЕДУЮЩИЙ ШАГ ===
+Практика 3: Полный CRUD с валидацией
+
