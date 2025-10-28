@@ -45,10 +45,20 @@
         transition: border-color 0.3s;
     }
 
+    .form-group input[type="file"] {
+        padding: 0.5rem;
+    }
+
     .form-group input:focus,
     .form-group textarea:focus {
         outline: none;
         border-color: #667eea;
+    }
+
+    .form-hint {
+        font-size: 0.85rem;
+        color: #999;
+        margin-top: 0.25rem;
     }
 
     .form-group textarea {
@@ -113,7 +123,7 @@
         <p>Заполните форму для добавления товара в каталог</p>
     </div>
 
-    <form action="{{ route('products.store') }}" method="POST">
+    <form action="{{ route('products.store') }}" method="POST" enctype="multipart/form-data">
         @csrf
 
         <div class="form-group">
@@ -170,6 +180,20 @@
                 min="0"
             >
             @error('amount')
+                <div class="error-message">{{ $message }}</div>
+            @enderror
+        </div>
+
+        <div class="form-group">
+            <label for="image">Изображение товара</label>
+            <input 
+                type="file" 
+                id="image" 
+                name="image" 
+                accept="image/*"
+            >
+            <div class="form-hint">Форматы: JPEG, JPG, PNG, GIF, WEBP (макс. 2MB)</div>
+            @error('image')
                 <div class="error-message">{{ $message }}</div>
             @enderror
         </div>

@@ -169,6 +169,14 @@
         <div class="product-id">ID товара: #{{ $product->id }}</div>
     </div>
 
+    {{-- Изображение товара --}}
+    @if($product->image)
+        <div style="text-align: center; margin-bottom: 2rem;">
+            <img src="{{ asset('storage/' . $product->image) }}" alt="{{ $product->name }}" 
+                 style="max-width: 100%; max-height: 400px; border-radius: 10px; box-shadow: 0 2px 8px rgba(0,0,0,0.1);">
+        </div>
+    @endif
+
     <div class="product-info">
         <div class="info-block">
             <h3>💰 Цена</h3>

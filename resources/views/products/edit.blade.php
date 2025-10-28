@@ -50,10 +50,20 @@
         transition: border-color 0.3s;
     }
 
+    .form-group input[type="file"] {
+        padding: 0.5rem;
+    }
+
     .form-group input:focus,
     .form-group textarea:focus {
         outline: none;
         border-color: #667eea;
+    }
+
+    .form-hint {
+        font-size: 0.85rem;
+        color: #999;
+        margin-top: 0.25rem;
     }
 
     .form-group textarea {
@@ -118,7 +128,7 @@
         <p class="product-id">ID товара: #{{ $product->id }}</p>
     </div>
 
-    <form action="{{ route('products.update', $product->id) }}" method="POST">
+    <form action="{{ route('products.update', $product->id) }}" method="POST" enctype="multipart/form-data">
         @csrf
         @method('PUT')
 
@@ -176,6 +186,26 @@
                 min="0"
             >
             @error('amount')
+                <div class="error-message">{{ $message }}</div>
+            @enderror
+        </div>
+
+        <div class="form-group">
+            <label for="image">Изображение товара</label>
+            @if($product->image)
+                <div style="margin-bottom: 1rem;">
+                    <img src="{{ asset('storage/' . $product->image) }}" alt="{{ $product->name }}" style="max-width: 200px; border-radius: 8px;">
+                    <p style="color: #999; font-size: 0.85rem; margin-top: 0.5rem;">Текущее изображение (будет заменено при загрузке нового)</p>
+                </div>
+            @endif
+            <input 
+                type="file" 
+                id="image" 
+                name="image" 
+                accept="image/*"
+            >
+            <div class="form-hint">Форматы: JPEG, JPG, PNG, GIF, WEBP (макс. 2MB)</div>
+            @error('image')
                 <div class="error-message">{{ $message }}</div>
             @enderror
         </div>

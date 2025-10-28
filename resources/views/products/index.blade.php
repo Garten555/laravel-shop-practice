@@ -245,10 +245,14 @@
     <h2>Каталог товаров</h2>
     <p>Все доступные товары в нашем магазине</p>
     
-    {{-- Кнопка добавления товара --}}
-    <div style="text-align: center; margin-top: 1.5rem;">
-        <a href="{{ route('products.create') }}" class="add-product-btn">➕ Добавить товар</a>
-    </div>
+    {{-- Кнопка добавления товара (только для админов) --}}
+    @auth
+        @if(Auth::user()->isAdmin())
+            <div style="text-align: center; margin-top: 1.5rem;">
+                <a href="{{ route('products.create') }}" class="add-product-btn">➕ Добавить товар</a>
+            </div>
+        @endif
+    @endauth
 </div>
 
 {{-- Проверка: если товаров нет, показываем сообщение --}}
@@ -263,17 +267,32 @@
         <table>
             <thead>
                 <tr>
+                    <th>Фото</th>
                     <th>ID</th>
                     <th>Название</th>
                     <th>Описание</th>
                     <th>Цена</th>
                     <th>Статус</th>
-                    <th>Действия</th>
+                    @auth
+                        @if(Auth::user()->isAdmin())
+                            <th>Действия</th>
+                        @endif
+                    @endauth
                 </tr>
             </thead>
             <tbody>
                 @foreach($products as $product)
                 <tr>
+                    <td>
+                        @if($product->image)
+                            <img src="{{ asset('storage/' . $product->image) }}" alt="{{ $product->name }}" 
+                                 style="width: 60px; height: 60px; object-fit: cover; border-radius: 5px;">
+                        @else
+                            <div style="width: 60px; height: 60px; background: #f0f0f0; border-radius: 5px; display: flex; align-items: center; justify-content: center; color: #999;">
+                                📦
+                            </div>
+                        @endif
+                    </td>
                     <td>{{ $product->id }}</td>
                     <td>
                         {{-- Название товара - ссылка на детальную страницу --}}
@@ -301,20 +320,24 @@
                             <span class="status-badge in-stock">✅ В наличии ({{ $product->amount }})</span>
                         @endif
                     </td>
-                    <td>
-                        {{-- Кнопки действий --}}
-                        <div class="action-buttons">
-                            <a href="{{ route('products.show', $product->id) }}" class="btn-action btn-view">👁️ Просмотр</a>
-                            <a href="{{ route('products.edit', $product->id) }}" class="btn-action btn-edit">✏️ Редактировать</a>
-                            <form action="{{ route('products.destroy', $product->id) }}" method="POST" style="display: inline;">
-                                @csrf
-                                @method('DELETE')
-                                <button type="submit" class="btn-action btn-delete" onclick="return confirm('Удалить товар: {{ $product->name }}?')">
-                                    🗑️ Удалить
-                                </button>
-                            </form>
-                        </div>
-                    </td>
+                    @auth
+                        @if(Auth::user()->isAdmin())
+                            <td>
+                                {{-- Кнопки действий (только для админов) --}}
+                                <div class="action-buttons">
+                                    <a href="{{ route('products.show', $product->id) }}" class="btn-action btn-view">👁️</a>
+                                    <a href="{{ route('products.edit', $product->id) }}" class="btn-action btn-edit">✏️</a>
+                                    <form action="{{ route('products.destroy', $product->id) }}" method="POST" style="display: inline;">
+                                        @csrf
+                                        @method('DELETE')
+                                        <button type="submit" class="btn-action btn-delete" onclick="return confirm('Удалить товар: {{ $product->name }}?')">
+                                            🗑️
+                                        </button>
+                                    </form>
+                                </div>
+                            </td>
+                        @endif
+                    @endauth
                 </tr>
                 @endforeach
             </tbody>

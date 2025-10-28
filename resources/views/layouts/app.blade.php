@@ -95,8 +95,22 @@
         <div class="container">
             <ul>
                 <li><a href="/">Главная</a></li>
-                <li><a href="/products">Каталог</a></li>
-                <li><a href="/contacts">Контакты</a></li>
+                <li><a href="{{ route('products.index') }}">Каталог</a></li>
+                
+                @auth
+                    @if(Auth::user()->isAdmin())
+                        <li><a href="{{ route('admin.dashboard') }}">👑 Админ-панель</a></li>
+                    @endif
+                    <li><a href="#" onclick="event.preventDefault(); document.getElementById('logout-form').submit();">
+                        Выход ({{ Auth::user()->name }})
+                    </a></li>
+                    <form id="logout-form" action="{{ route('logout') }}" method="POST" style="display: none;">
+                        @csrf
+                    </form>
+                @else
+                    <li><a href="{{ route('login') }}">Вход</a></li>
+                    <li><a href="{{ route('register') }}">Регистрация</a></li>
+                @endauth
             </ul>
         </div>
     </nav>

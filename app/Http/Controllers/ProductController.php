@@ -45,6 +45,7 @@ class ProductController extends Controller
             'description' => 'nullable|string',
             'price' => 'required|integer|min:0',
             'amount' => 'nullable|integer|min:0',
+            'image' => 'nullable|image|mimes:jpeg,jpg,png,gif,webp|max:2048',
         ], [
             'name.required' => 'Название товара обязательно для заполнения',
             'name.max' => 'Название не должно превышать 255 символов',
@@ -53,7 +54,16 @@ class ProductController extends Controller
             'price.min' => 'Цена не может быть отрицательной',
             'amount.integer' => 'Количество должно быть целым числом',
             'amount.min' => 'Количество не может быть отрицательным',
+            'image.image' => 'Файл должен быть изображением',
+            'image.mimes' => 'Поддерживаемые форматы: jpeg, jpg, png, gif, webp',
+            'image.max' => 'Размер изображения не должен превышать 2MB',
         ]);
+
+        // Обработка загрузки изображения
+        if ($request->hasFile('image')) {
+            $imagePath = $request->file('image')->store('products', 'public');
+            $validated['image'] = $imagePath;
+        }
 
         // Создаем новый товар
         Product::create($validated);
@@ -104,6 +114,7 @@ class ProductController extends Controller
             'description' => 'nullable|string',
             'price' => 'required|integer|min:0',
             'amount' => 'nullable|integer|min:0',
+            'image' => 'nullable|image|mimes:jpeg,jpg,png,gif,webp|max:2048',
         ], [
             'name.required' => 'Название товара обязательно для заполнения',
             'name.max' => 'Название не должно превышать 255 символов',
@@ -112,10 +123,27 @@ class ProductController extends Controller
             'price.min' => 'Цена не может быть отрицательной',
             'amount.integer' => 'Количество должно быть целым числом',
             'amount.min' => 'Количество не может быть отрицательным',
+            'image.image' => 'Файл должен быть изображением',
+            'image.mimes' => 'Поддерживаемые форматы: jpeg, jpg, png, gif, webp',
+            'image.max' => 'Размер изображения не должен превышать 2MB',
         ]);
 
-        // Находим и обновляем товар
+        // Находим товар
         $product = Product::findOrFail($id);
+
+        // Обработка загрузки нового изображения
+        if ($request->hasFile('image')) {
+            // Удаляем старое изображение, если оно есть
+            if ($product->image && \Storage::disk('public')->exists($product->image)) {
+                \Storage::disk('public')->delete($product->image);
+            }
+            
+            // Сохраняем новое изображение
+            $imagePath = $request->file('image')->store('products', 'public');
+            $validated['image'] = $imagePath;
+        }
+
+        // Обновляем товар
         $product->update($validated);
 
         // Перенаправляем с сообщением об успехе
