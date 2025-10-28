@@ -139,6 +139,10 @@
                     value="{{ old('first_name') }}"
                     placeholder="Иван"
                     class="@error('first_name') error @enderror"
+                    pattern="[а-яА-ЯёЁa-zA-Z\s\-]+"
+                    title="Имя должно содержать только буквы"
+                    minlength="2"
+                    maxlength="50"
                     required
                 >
                 @error('first_name')
@@ -155,6 +159,10 @@
                     value="{{ old('last_name') }}"
                     placeholder="Иванов"
                     class="@error('last_name') error @enderror"
+                    pattern="[а-яА-ЯёЁa-zA-Z\s\-]+"
+                    title="Фамилия должна содержать только буквы"
+                    minlength="2"
+                    maxlength="50"
                     required
                 >
                 @error('last_name')
@@ -173,6 +181,10 @@
                 value="{{ old('login') }}"
                 placeholder="ivan_ivanov"
                 class="@error('login') error @enderror"
+                pattern="[a-zA-Z0-9_\-]+"
+                title="Только латинские буквы, цифры, _ и -"
+                minlength="3"
+                maxlength="50"
                 required
             >
             <div class="form-hint">Минимум 3 символа (латиница, цифры, _ и -)</div>
@@ -191,6 +203,8 @@
                 value="{{ old('email') }}"
                 placeholder="ivan@example.com"
                 class="@error('email') error @enderror"
+                pattern="[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}"
+                title="Введите корректный email (например: user@example.com)"
                 required
             >
             @error('email')
@@ -202,12 +216,15 @@
         <div class="form-group">
             <label for="phone">Номер телефона <span class="required">*</span></label>
             <input 
-                type="text" 
+                type="tel" 
                 id="phone" 
                 name="phone" 
                 value="{{ old('phone') }}"
                 placeholder="+7999-123-45-67"
                 class="@error('phone') error @enderror"
+                pattern="\+7\d{3}-\d{3}-\d{2}-\d{2}"
+                title="Формат: +7XXX-XXX-XX-XX (например: +7999-123-45-67)"
+                maxlength="16"
                 required
             >
             <div class="form-hint">Формат: +7XXX-XXX-XX-XX</div>
@@ -225,8 +242,10 @@
                 name="password" 
                 placeholder="Минимум 6 символов"
                 class="@error('password') error @enderror"
+                minlength="6"
                 required
             >
+            <div class="form-hint">Минимум 6 символов</div>
             @error('password')
                 <div class="error-message">{{ $message }}</div>
             @enderror
@@ -240,8 +259,10 @@
                 id="password_confirmation" 
                 name="password_confirmation" 
                 placeholder="Повторите пароль"
+                minlength="6"
                 required
             >
+            <div class="form-hint" id="password-match-hint" style="display: none;"></div>
         </div>
 
         <button type="submit" class="btn-submit">✅ Зарегистрироваться</button>
@@ -251,5 +272,116 @@
         <p>Уже есть аккаунт? <a href="{{ route('login') }}">Войти</a></p>
     </div>
 </div>
+
+@push('scripts')
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // ========== МАСКА ДЛЯ ТЕЛЕФОНА ==========
+    const phoneInput = document.getElementById('phone');
+    
+    phoneInput.addEventListener('input', function(e) {
+        let value = e.target.value.replace(/\D/g, ''); // Удаляем все кроме цифр
+        
+        // Ограничиваем длину
+        if (value.length > 11) {
+            value = value.slice(0, 11);
+        }
+        
+        // Форматируем
+        let formatted = '';
+        if (value.length > 0) {
+            formatted = '+7';
+            if (value.length > 1) {
+                formatted += value.slice(1, 4);
+            }
+            if (value.length >= 5) {
+                formatted += '-' + value.slice(4, 7);
+            }
+            if (value.length >= 8) {
+                formatted += '-' + value.slice(7, 9);
+            }
+            if (value.length >= 10) {
+                formatted += '-' + value.slice(9, 11);
+            }
+        }
+        
+        e.target.value = formatted;
+    });
+    
+    // Автозаполнение +7 при фокусе
+    phoneInput.addEventListener('focus', function(e) {
+        if (e.target.value === '') {
+            e.target.value = '+7';
+        }
+    });
+    
+    // Предотвращаем удаление +7
+    phoneInput.addEventListener('keydown', function(e) {
+        if (e.target.value === '+7' && (e.key === 'Backspace' || e.key === 'Delete')) {
+            e.preventDefault();
+        }
+    });
+    
+    // ========== ПРОВЕРКА СОВПАДЕНИЯ ПАРОЛЕЙ ==========
+    const password = document.getElementById('password');
+    const passwordConfirmation = document.getElementById('password_confirmation');
+    const passwordHint = document.getElementById('password-match-hint');
+    
+    function checkPasswordMatch() {
+        if (passwordConfirmation.value.length > 0) {
+            if (password.value === passwordConfirmation.value) {
+                passwordHint.style.display = 'block';
+                passwordHint.style.color = '#2e7d32';
+                passwordHint.textContent = '✅ Пароли совпадают';
+                passwordConfirmation.style.borderColor = '#4caf50';
+            } else {
+                passwordHint.style.display = 'block';
+                passwordHint.style.color = '#c62828';
+                passwordHint.textContent = '❌ Пароли не совпадают';
+                passwordConfirmation.style.borderColor = '#f44336';
+            }
+        } else {
+            passwordHint.style.display = 'none';
+            passwordConfirmation.style.borderColor = '#e0e0e0';
+        }
+    }
+    
+    password.addEventListener('input', checkPasswordMatch);
+    passwordConfirmation.addEventListener('input', checkPasswordMatch);
+    
+    // ========== ЗАПРЕТ ВВОДА ЦИФР В ИМЯ И ФАМИЛИЮ ==========
+    const firstName = document.getElementById('first_name');
+    const lastName = document.getElementById('last_name');
+    
+    function preventNumbers(e) {
+        // Разрешаем: буквы, пробел, дефис, Backspace, Delete, стрелки
+        const allowedKeys = ['Backspace', 'Delete', 'ArrowLeft', 'ArrowRight', 'Tab'];
+        if (allowedKeys.includes(e.key)) return;
+        
+        // Запрещаем цифры
+        if (/\d/.test(e.key)) {
+            e.preventDefault();
+        }
+    }
+    
+    firstName.addEventListener('keypress', preventNumbers);
+    lastName.addEventListener('keypress', preventNumbers);
+    
+    // ========== ЗАПРЕТ РУССКИХ БУКВ В ЛОГИНЕ ==========
+    const loginInput = document.getElementById('login');
+    
+    loginInput.addEventListener('keypress', function(e) {
+        const allowedKeys = ['Backspace', 'Delete', 'ArrowLeft', 'ArrowRight', 'Tab'];
+        if (allowedKeys.includes(e.key)) return;
+        
+        // Разрешаем только: латиницу, цифры, _, -
+        if (!/[a-zA-Z0-9_\-]/.test(e.key)) {
+            e.preventDefault();
+        }
+    });
+});
+</script>
+@endpush
+
 @endsection
 
