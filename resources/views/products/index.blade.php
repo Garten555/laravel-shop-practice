@@ -128,13 +128,127 @@
         background: #f5f5f5;
         color: #616161;
     }
+
+    /* Кнопка добавления товара */
+    .add-product-btn {
+        display: inline-block;
+        padding: 0.75rem 2rem;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        text-decoration: none;
+        border-radius: 5px;
+        font-weight: 600;
+        margin-bottom: 2rem;
+        transition: all 0.3s;
+    }
+
+    .add-product-btn:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 4px 8px rgba(102, 126, 234, 0.4);
+    }
+
+    /* Flash-сообщения */
+    .alert {
+        padding: 1rem 1.5rem;
+        border-radius: 5px;
+        margin-bottom: 2rem;
+        font-weight: 500;
+    }
+
+    .alert-success {
+        background: #e8f5e9;
+        color: #2e7d32;
+        border-left: 4px solid #4caf50;
+    }
+
+    .alert-error {
+        background: #ffebee;
+        color: #c62828;
+        border-left: 4px solid #f44336;
+    }
+
+    /* Кнопки действий в таблице */
+    .action-buttons {
+        display: flex;
+        gap: 0.5rem;
+    }
+
+    .btn-action {
+        padding: 0.4rem 0.8rem;
+        border: none;
+        border-radius: 4px;
+        font-size: 0.85rem;
+        font-weight: 600;
+        cursor: pointer;
+        text-decoration: none;
+        display: inline-block;
+        transition: all 0.3s;
+    }
+
+    .btn-view {
+        background: #2196f3;
+        color: white;
+    }
+
+    .btn-view:hover {
+        background: #1976d2;
+    }
+
+    .btn-edit {
+        background: #4caf50;
+        color: white;
+    }
+
+    .btn-edit:hover {
+        background: #45a049;
+    }
+
+    .btn-delete {
+        background: #f44336;
+        color: white;
+    }
+
+    .btn-delete:hover {
+        background: #da190b;
+    }
+
+    .product-name-link {
+        color: #667eea;
+        text-decoration: none;
+        font-weight: 600;
+        transition: color 0.3s;
+    }
+
+    .product-name-link:hover {
+        color: #764ba2;
+        text-decoration: underline;
+    }
 </style>
 @endpush
 
 @section('content')
+
+{{-- Flash-сообщения --}}
+@if(session('success'))
+    <div class="alert alert-success">
+        ✅ {{ session('success') }}
+    </div>
+@endif
+
+@if(session('error'))
+    <div class="alert alert-error">
+        ❌ {{ session('error') }}
+    </div>
+@endif
+
 <div class="products-header">
     <h2>Каталог товаров</h2>
     <p>Все доступные товары в нашем магазине</p>
+    
+    {{-- Кнопка добавления товара --}}
+    <div style="text-align: center; margin-top: 1.5rem;">
+        <a href="{{ route('products.create') }}" class="add-product-btn">➕ Добавить товар</a>
+    </div>
 </div>
 
 {{-- Проверка: если товаров нет, показываем сообщение --}}
@@ -154,6 +268,7 @@
                     <th>Описание</th>
                     <th>Цена</th>
                     <th>Статус</th>
+                    <th>Действия</th>
                 </tr>
             </thead>
             <tbody>
@@ -161,10 +276,15 @@
                 <tr>
                     <td>{{ $product->id }}</td>
                     <td>
-                        <div class="product-name">{{ $product->name }}</div>
+                        {{-- Название товара - ссылка на детальную страницу --}}
+                        <a href="{{ route('products.show', $product->id) }}" class="product-name-link">
+                            {{ $product->name }}
+                        </a>
                     </td>
                     <td>
-                        <div class="product-description">{{ $product->description ?? 'Описание отсутствует' }}</div>
+                        <div class="product-description">
+                            {{ Str::limit($product->description ?? 'Описание отсутствует', 100) }}
+                        </div>
                     </td>
                     <td>
                         <span class="price">{{ number_format($product->price, 0, ',', ' ') }} ₽</span>
@@ -172,14 +292,28 @@
                     <td>
                         {{-- Условие: если количество 0 - товар не в наличии --}}
                         @if($product->amount === 0)
-                            <span class="status-badge out-of-stock">❌ Товар не в наличии</span>
+                            <span class="status-badge out-of-stock">❌ Нет</span>
                         @elseif($product->amount === null)
-                            <span class="status-badge unknown">❓ Количество не указано</span>
+                            <span class="status-badge unknown">❓ Не указано</span>
                         @elseif($product->amount < 5)
-                            <span class="status-badge low-stock">⚠️ Мало ({{ $product->amount }} шт.)</span>
+                            <span class="status-badge low-stock">⚠️ Мало ({{ $product->amount }})</span>
                         @else
-                            <span class="status-badge in-stock">✅ В наличии ({{ $product->amount }} шт.)</span>
+                            <span class="status-badge in-stock">✅ В наличии ({{ $product->amount }})</span>
                         @endif
+                    </td>
+                    <td>
+                        {{-- Кнопки действий --}}
+                        <div class="action-buttons">
+                            <a href="{{ route('products.show', $product->id) }}" class="btn-action btn-view">👁️ Просмотр</a>
+                            <a href="{{ route('products.edit', $product->id) }}" class="btn-action btn-edit">✏️ Редактировать</a>
+                            <form action="{{ route('products.destroy', $product->id) }}" method="POST" style="display: inline;">
+                                @csrf
+                                @method('DELETE')
+                                <button type="submit" class="btn-action btn-delete" onclick="return confirm('Удалить товар: {{ $product->name }}?')">
+                                    🗑️ Удалить
+                                </button>
+                            </form>
+                        </div>
                     </td>
                 </tr>
                 @endforeach
